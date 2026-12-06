@@ -29,6 +29,8 @@ namespace Trixter.XDream.Diagnostics
             }
         }
 
+       
+
         internal UpdateManager UpdateManager
         {
             get => updateManager;
@@ -172,6 +174,10 @@ namespace Trixter.XDream.Diagnostics
             {                
                 this.DataAccess.XDreamMachine = XDreamBikeFactory.CreatePremium();
                 this.DataAccess.StateUpdated += this.Update;
+                this.DataAccess.XDreamMachine.DataSource.Disconnected += (s, args) => this.Invoke((MethodInvoker)delegate
+                {
+                    this.Disconnect();
+                });
 
                 try
                 {

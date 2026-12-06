@@ -88,7 +88,7 @@ namespace Trixter.XDream.Diagnostics.Controls
                 return;
             }
 
-            if (this.DataAccess != null)
+            if (this.DataAccess?.XDreamMachine != null)
             {
                 int actualResistance = this.GetResistance();
 
