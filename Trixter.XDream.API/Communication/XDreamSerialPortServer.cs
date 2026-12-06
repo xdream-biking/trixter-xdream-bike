@@ -54,7 +54,7 @@ namespace Trixter.XDream.API.Communications
                 lock (this.stateSync)
                 {
                     this.state = value;
-                    this.stateBytes = XDreamMessage.GetDataPacketTextBytes(value);
+                    this.stateBytes = value == null ? null : XDreamMessage.GetDataPacketTextBytes(value);
                     this.MessageTimerEnabled = this.state != null;
                 }
             } 
@@ -148,9 +148,10 @@ namespace Trixter.XDream.API.Communications
 
         public override void Dispose()
         {
+            this.State = null;
+
             base.Dispose();
 
-            this.State = null;
             this.resistanceTimer?.Dispose();
             this.resistanceTimer = null;
         }
