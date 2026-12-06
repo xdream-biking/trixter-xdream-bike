@@ -376,6 +376,24 @@ namespace Trixter.XDream.TestController
             this.updateTimer.Stop();
         }
 
+        private void nudUnknown_ValueChanged(object sender, EventArgs e)
+        {
+            NumericUpDown nud = sender as NumericUpDown;
+
+            if(nud==this.nudU02)
+            {
+                this.controller.u02 = (byte)nud.Value;
+            }
+            else if(nud==this.nudU06)
+            {
+                this.controller.u06 = (byte)nud.Value;
+            }
+            else if(nud==this.nudU07)
+            {
+                this.controller.u07 = (byte)nud.Value;
+            }
+        }
+
         private void Brake_ValueChanged(object sender, EventArgs e)
         {
             this.DoWithSuppressedEvents(() =>

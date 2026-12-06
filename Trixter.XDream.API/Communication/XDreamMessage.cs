@@ -103,6 +103,8 @@ namespace Trixter.XDream.API.Communications
 
         public int HeartRate => (int)this.rawInput[14];
 
+        internal static Action<byte[]> AdjustDataPacket;
+
         internal static byte[] GetDataPacket(XDreamState state)
         {
             if (state == null)
@@ -132,6 +134,8 @@ namespace Trixter.XDream.API.Communications
             result[0x0D] = (byte)(state.Flywheel & 0xFF);
             result[0x0E] = (byte)state.HeartRate;
             result[0x0F] = result.Take(0x0F).Aggregate((a, b) => (byte)(a ^ b));
+
+            AdjustDataPacket?.Invoke(result);
 
             return result;
         }
