@@ -17,8 +17,18 @@ namespace Trixter.XDream.Diagnostics.Controls
     {
         private int updateInterval=100;
         private DateTimeOffset lastUpdate;
+        private DataAccess dataAccess;
 
-        public DataAccess DataAccess { get; set; }
+        public DataAccess DataAccess
+        {
+            get => this.dataAccess;
+            set
+            {
+                this.dataAccess = value;
+                if(value==null) 
+                    UpdateControls(null, null);
+            }
+        }
 
         /// <summary>
         /// The minimum number of milliseconds between each update.
@@ -36,6 +46,16 @@ namespace Trixter.XDream.Diagnostics.Controls
             
             this.vbActualResistance.Maximum = XDreamSerialPortClient.MaxResistance;
             this.tbResistance.Maximum = XDreamSerialPortClient.MaxResistance;
+
+            this.EnabledChanged += Details_EnabledChanged;
+        }
+
+        private void Details_EnabledChanged(object sender, EventArgs e)
+        {
+            if(!this.Enabled)
+            {
+                UpdateControls(null, null);
+            }
         }
 
         private void cbRawData_CheckedChanged(object sender, EventArgs e)
@@ -68,23 +88,17 @@ namespace Trixter.XDream.Diagnostics.Controls
                 return;
             }
 
-            int actualResistance = this.GetResistance();
-            this.DataAccess.XDreamMachine.Resistance = actualResistance;
+            if (this.DataAccess != null)
+            {
+                int actualResistance = this.GetResistance();
+
+                this.DataAccess.XDreamMachine.Resistance = actualResistance;
+            }
         }
 
         public void UpdateDetails()
         {
             // Adjust brake value from [MinBrake, MaxBrake] to [100, 0] for the value bar
-            int AdjustBrake(int input)
-            {
-                const int brakeRange = API.Constants.MaxBrake - API.Constants.MinBrake;
-                const double scale = 100.0 / brakeRange;
-
-                // Subtract min value to change range from [MinBrake, MaxBrake] to [0, MaxBrake - MinBrake]
-                var newValue = brakeRange - input + API.Constants.MinBrake;
-
-                return (int)(Math.Max(0, Math.Min(newValue, brakeRange)) * scale+0.5);
-            }
 
             if (DateTimeOffset.UtcNow.Subtract(this.lastUpdate).TotalMilliseconds < this.updateInterval)
                 return;
@@ -102,6 +116,43 @@ namespace Trixter.XDream.Diagnostics.Controls
             if (!this.Enabled) return;
 
             this.UpdateResistance();
+
+            UpdateControls(xdm, message);
+        }
+
+        private void UpdateControls(XDreamMachine xdm, XDreamState message)
+        {
+            if(xdm==null || message==null)
+            {
+                this.tbResistance.Value = 0;
+                this.vbActualResistance.Value = 0;
+                this.vbSteering.Value = 0;
+                this.lbSteeringValue.Text = null;
+
+                this.vbLeftBrake.Value = 0;
+                this.lbLeftBrakeValue.Text = null;
+                this.vbRightBrake.Value = 0;
+                this.lbRightBrakeValue.Text = null;
+                this.lbCrankPositionValue.Text = null;
+                this.lbCrankTimeValue.Text = null;
+
+                this.lbCrankSpeedValue.Text = null;
+                this.lbCrankDirectionValue.Text = null;
+                this.lbFlywheelTimeValue.Text = null;
+                this.lbFlywheelSpeedValue.Text = null;
+                this.lbHeartRateValue.Text = null;
+
+                this.lbFlywheelRevsValue.Text = null;
+                this.lbCrankRevsValue.Text = null;
+
+                this.lbPowerValue.Text = null;
+                this.lbTotalEnergyValue.Text = null;
+
+                this.clbButtons.SelectedItems.Clear();
+
+                return;
+            }
+
             this.vbActualResistance.Value = xdm.Resistance;
             this.vbSteering.Value = message.Steering;
             this.lbSteeringValue.Text = message.Steering.ToString();
@@ -143,6 +194,17 @@ namespace Trixter.XDream.Diagnostics.Controls
             this.clbButtons.SetItemChecked(9, message.Green);
             this.clbButtons.SetItemChecked(10, message.Blue);
             this.clbButtons.SetItemChecked(11, message.Seated);
+
+            int AdjustBrake(int input)
+            {
+                const int brakeRange = API.Constants.MaxBrake - API.Constants.MinBrake;
+                const double scale = 100.0 / brakeRange;
+
+                // Subtract min value to change range from [MinBrake, MaxBrake] to [0, MaxBrake - MinBrake]
+                var newValue = brakeRange - input + API.Constants.MinBrake;
+
+                return (int)(Math.Max(0, Math.Min(newValue, brakeRange)) * scale+0.5);
+            }
         }
 
         private void tbResistance_ValueChanged(object sender, EventArgs e)

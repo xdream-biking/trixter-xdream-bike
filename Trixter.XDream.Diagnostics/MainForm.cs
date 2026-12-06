@@ -118,7 +118,7 @@ namespace Trixter.XDream.Diagnostics
 
         private void Update(DataAccess sender, XDreamState message)
         {
-
+            bool disconnected = false;
 
             try
             {
@@ -181,6 +181,7 @@ namespace Trixter.XDream.Diagnostics
                     this.tsbDisconnect.Enabled = true;
                     this.tsbRefreshPorts.Enabled = false;
                     this.dDetailsControl.Enabled = true;
+                    this.cdCrankDetails.Enabled = true;
                     this.tsbCapture.Enabled = true;
                 }
                 catch 
@@ -219,9 +220,11 @@ namespace Trixter.XDream.Diagnostics
                     this.DataAccess.XDreamMachine = null;
                     this.DataAccess.StateUpdated -= this.Update;
 
+                    this.dDetailsControl.Enabled = false;
+                    this.cdCrankDetails.Enabled = false;
+
                     this.tscSerialPorts.Enabled = true;
                     this.tsbConnect.Enabled = true;
-                    this.dDetailsControl.Enabled = false;
 
                     this.tsbDisconnect.Enabled = false;
                     this.tsbRefreshPorts.Enabled = true;

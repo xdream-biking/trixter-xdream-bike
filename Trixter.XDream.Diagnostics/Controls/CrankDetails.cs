@@ -65,6 +65,25 @@ namespace Trixter.XDream.Diagnostics.Controls
             this.pnlLabels.Resize += (s, e) => { this.UpdatePositions(); };
             
             this.Enabled = false;
+
+            this.EnabledChanged += CrankDetails_EnabledChanged;
+        }
+
+        private void ResetControls()
+        {
+            lock (this.sync)
+            {
+                this.crankPositionVisits = new long[CrankSpecification.MaxCrankPosition];
+                this.UpdateSeries(true);
+                this.Invalidate();
+            }
+        }
+
+        private void CrankDetails_EnabledChanged(object sender, EventArgs e)
+        {
+            if (this.Enabled) return;
+
+            this.ResetControls();
         }
 
         private void UpdatePositions()
@@ -93,12 +112,7 @@ namespace Trixter.XDream.Diagnostics.Controls
 
         private void btnReset_Click(object sender, EventArgs e)
         {
-            lock (this.sync)
-            {
-                this.crankPositionVisits = new long[CrankSpecification.MaxCrankPosition];
-                this.UpdateSeries(true);
-                this.Invalidate();
-            }
+            this.ResetControls();
         }
 
         private void btnPauseResume_Click(object sender, EventArgs e)
