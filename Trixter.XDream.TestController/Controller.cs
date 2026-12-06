@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Windows.Forms;
 using Trixter.XDream.API;
 using Trixter.XDream.API.Communications;
 using Trixter.XDream.API.Generators;
@@ -9,6 +10,10 @@ namespace Trixter.XDream.TestController
     class Controller
     {
         internal const int GearRatio = 5;
+
+        public byte u02 { get; set; } = 128;
+        public byte u06 { get; set; } = 255;
+        public byte u07 { get; set; } = 255;    
 
         private XDreamSerialPortServer server;
         private AutoCranker autoCranker;
@@ -72,6 +77,13 @@ namespace Trixter.XDream.TestController
 
             this.crankTimer = new System.Timers.Timer();
             this.crankTimer.Elapsed += CrankTimer_Elapsed;
+            
+            XDreamMessage.AdjustDataPacket = bytes =>
+            {
+                bytes[02] = this.u02;
+                bytes[06] = this.u06;
+                bytes[07] = this.u07; 
+            };
         }
 
         private void CrankTimer_Elapsed(object sender, System.Timers.ElapsedEventArgs e)
