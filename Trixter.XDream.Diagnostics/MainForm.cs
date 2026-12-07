@@ -17,6 +17,7 @@ namespace Trixter.XDream.Diagnostics
         private object sync = new object();
         private DataAccess dataAccess;
         private UpdateManager updateManager;
+        private bool connected;
 
         public DataAccess DataAccess
         {
@@ -88,7 +89,6 @@ namespace Trixter.XDream.Diagnostics
             InitializeComponent();
             this.RefreshPorts();          
 
-            this.tsbDisconnect.Enabled = false;
             this.dDetailsControl.Enabled = false;
             this.tsbCapture.Enabled = false;
             this.tsbSave.Enabled = false;
@@ -169,6 +169,12 @@ namespace Trixter.XDream.Diagnostics
 
         private void tsbConnect_Click(object sender, EventArgs e)
         {
+            if (this.connected)
+            {
+                this.Disconnect();
+                return;
+            }
+
             string port = this.tscSerialPorts.SelectedItem as string;
             if(port!=null)
             {                
@@ -182,9 +188,9 @@ namespace Trixter.XDream.Diagnostics
                 try
                 {
                     (this.DataAccess.XDreamMachine.DataSource as XDreamSerialPortClient).Connect(port);
+                    this.connected = true;
                     this.tscSerialPorts.Enabled = false;
-                    this.tsbConnect.Enabled = false;
-                    this.tsbDisconnect.Enabled = true;
+                    this.tsbConnect.Text = "Disconnect";
                     this.tsbRefreshPorts.Enabled = false;
                     this.dDetailsControl.Enabled = true;
                     this.cdCrankDetails.Enabled = true;
@@ -225,24 +231,20 @@ namespace Trixter.XDream.Diagnostics
 
                     this.DataAccess.XDreamMachine = null;
                     this.DataAccess.StateUpdated -= this.Update;
+                    this.connected = false;
 
                     this.dDetailsControl.Enabled = false;
                     this.cdCrankDetails.Enabled = false;
 
                     this.tscSerialPorts.Enabled = true;
                     this.tsbConnect.Enabled = true;
+                    this.tsbConnect.Text = "Connect";
 
-                    this.tsbDisconnect.Enabled = false;
                     this.tsbRefreshPorts.Enabled = true;
                     this.tsbCapture.Enabled = false;
 
                 }
             }
-        }
-
-        private void tsbDisconnect_Click(object sender, EventArgs e)
-        {
-            this.Disconnect();
         }
 
         private void tsbRefreshPorts_Click(object sender, EventArgs e)
