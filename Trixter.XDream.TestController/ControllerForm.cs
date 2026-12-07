@@ -1,9 +1,11 @@
 ﻿
 using System;
+using System.Collections.Generic;
 using System.IO.Ports;
 using System.Linq;
 using System.Windows.Forms;
 using Trixter.XDream.API;
+using Trixter.XDream.API.Communications;
 using Trixter.XDream.API.Meters;
 
 namespace Trixter.XDream.TestController
@@ -12,6 +14,11 @@ namespace Trixter.XDream.TestController
     {
 
         Controller controller;
+        private XDreamFanSerialPortClient fanClient;
+        private System.Windows.Forms.Timer fanRequestsPerSecondTimer;
+        private readonly object fanPacketSamplesSync = new object();
+        private readonly Queue<DateTimeOffset> fanPacketSamples = new Queue<DateTimeOffset>();
+        private bool controllerConnected;
 
         bool suppressEvents = false;
         const int MaxBrake = Constants.MaxBrake, MinBrake = Constants.MinBrake;
@@ -68,11 +75,21 @@ namespace Trixter.XDream.TestController
                 this.tbFlywheelSpeed.Maximum = MaxFlywheelRPM;
             });
             this.controller = new Controller();
+            this.fanClient = new XDreamFanSerialPortClient();
+            this.fanClient.StateUpdated += FanClient_StateUpdated;
+            this.fanRequestsPerSecondTimer = new System.Windows.Forms.Timer();
+            this.fanRequestsPerSecondTimer.Interval = 100;
+            this.fanRequestsPerSecondTimer.Tick += FanRequestsPerSecondTimer_Tick;
+            this.fanRequestsPerSecondTimer.Start();
+            this.FormClosed += ControllerForm_FormClosed;
 
             this.controller.ResistanceChanged += Controller_ResistanceChanged;
             this.controller.CrankPositionChanged += Controller_CrankPositionChanged;
 
             this.PopulateComPortBox();
+            this.PopulateFanComPortBox();
+            this.cbFanSerialPort.SelectedIndexChanged += FanSerialPort_SelectedIndexChanged;
+            this.SetFanConnectionState(false);
 
             this.nudCrankPosition.Paint += (s, e) =>
             {
@@ -113,6 +130,92 @@ namespace Trixter.XDream.TestController
             if (i >= 0)
                 this.tscSerialPorts.SelectedIndex = i;
 
+        }
+
+        private void PopulateFanComPortBox()
+        {
+            string[] ports = SerialPort.GetPortNames().OrderBy(p => p).ToArray();
+            this.cbFanSerialPort.Items.Clear();
+            this.cbFanSerialPort.Items.AddRange(ports);
+
+            string userSettings = Properties.Settings.Default.FanComPort;
+
+            int i = Array.IndexOf(ports, userSettings);
+            if (i >= 0)
+                this.cbFanSerialPort.SelectedIndex = i;
+        }
+
+        private void FanSerialPort_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            this.SetFanConnectionState(this.fanConnected);
+        }
+
+        private bool fanConnected;
+
+        private void SetFanConnectionState(bool connected)
+        {
+            this.fanConnected = connected;
+            this.cbFanSerialPort.Enabled = !connected;
+            this.bnFanConnectionToggle.Text = connected ? "Disconnect" : "Connect";
+            this.bnFanConnectionToggle.Enabled = connected || this.cbFanSerialPort.SelectedIndex >= 0;
+        }
+
+        private void FanClient_StateUpdated(XDreamFanClient sender, XDreamFanState state)
+        {
+            lock (this.fanPacketSamplesSync)
+            {
+                this.fanPacketSamples.Enqueue(DateTimeOffset.UtcNow);
+            }
+
+            if (this.IsDisposed || this.Disposing || !this.IsHandleCreated)
+                return;
+
+            try
+            {
+                this.BeginInvoke(new MethodInvoker(() => this.lbFanVoltageValue.Text = sender.FanVoltage.ToString()));
+            }
+            catch (InvalidOperationException) when (this.IsDisposed || this.Disposing)
+            {
+            }
+        }
+
+        private void FanRequestsPerSecondTimer_Tick(object sender, EventArgs e)
+        {
+            DateTimeOffset cutoff = DateTimeOffset.UtcNow.AddSeconds(-1);
+            int requestsPerSecond;
+
+            lock (this.fanPacketSamplesSync)
+            {
+                while (this.fanPacketSamples.Count > 0 && this.fanPacketSamples.Peek() <= cutoff)
+                    this.fanPacketSamples.Dequeue();
+
+                requestsPerSecond = this.fanPacketSamples.Count;
+            }
+
+            this.lbFanVoltageValue.Text = this.fanClient.FanVoltage.ToString();
+            this.lbFanRequestsPerSecondValue.Text = requestsPerSecond.ToString("N2");
+        }
+
+        private void ControllerForm_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            this.fanRequestsPerSecondTimer.Stop();
+            this.fanRequestsPerSecondTimer.Dispose();
+            this.fanClient.StateUpdated -= FanClient_StateUpdated;
+            this.fanClient.Dispose();
+        }
+
+        private void bnFanConnectionToggle_Click(object sender, EventArgs e)
+        {
+            if (this.fanConnected)
+            {
+                this.fanClient.Disconnect();
+                this.SetFanConnectionState(false);
+            }
+            else
+            {
+                this.fanClient.Connect(this.cbFanSerialPort.SelectedItem.ToString());
+                this.SetFanConnectionState(true);
+            }
         }
 
         private void DoWithSuppressedEvents(Action action)
@@ -351,29 +454,27 @@ namespace Trixter.XDream.TestController
 
         private void bnConnect_Click(object sender, EventArgs e)
         {
+            if (this.controllerConnected)
+            {
+                this.controller.Disconnect();
+                this.controllerConnected = false;
+                this.tscSerialPorts.Enabled = true;
+                this.tsbConnect.Text = "Connect";
+                this.updateTimer.Stop();
+                return;
+            }
 
             this.controller.COMPort = this.tscSerialPorts.Text;
             this.controller.Connect();
             this.controller.Send();
 
-            this.tsbConnect.Enabled = false;
+            this.controllerConnected = true;
             this.tscSerialPorts.Enabled = false;
-            this.tsbDisconnect.Enabled = true;
+            this.tsbConnect.Text = "Disconnect";
             Properties.Settings.Default.ComPort = this.tscSerialPorts.Text;
             Properties.Settings.Default.Save();
 
             this.updateTimer.Start();
-
-        }
-
-        private void bnDisconnect_Click(object sender, EventArgs e)
-        {
-            this.controller.Disconnect();
-            this.tsbConnect.Enabled = true;
-            this.tscSerialPorts.Enabled = true;
-            this.tsbDisconnect.Enabled = false;
-
-            this.updateTimer.Stop();
         }
 
         private void nudUnknown_ValueChanged(object sender, EventArgs e)

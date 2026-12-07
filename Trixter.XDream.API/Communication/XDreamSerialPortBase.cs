@@ -9,7 +9,7 @@ namespace Trixter.XDream.API.Communications
         IPacketStateMachine packetStateMachine;
         System.Timers.Timer messageTimer;
 
-        public int MessagePulseIntervalMilliseconds { get; private set; }
+        public int? MessagePulseIntervalMilliseconds { get; private set; }
 
         public bool IsDisposed { get; private set; } = false;
 
@@ -39,7 +39,7 @@ namespace Trixter.XDream.API.Communications
         protected virtual void BeforeDisconnect() { }
         protected virtual void AfterConnect() { }
 
-        internal XDreamSerialPortBase(IPacketStateMachine packetStateMachine, int messagePulseIntervalMilliseconds)
+        internal XDreamSerialPortBase(IPacketStateMachine packetStateMachine, int? messagePulseIntervalMilliseconds)
         {
             this.port = new PortAccessor();
             this.packetStateMachine = packetStateMachine;
@@ -47,15 +47,18 @@ namespace Trixter.XDream.API.Communications
 
             this.MessagePulseIntervalMilliseconds = messagePulseIntervalMilliseconds;
 
-            this.messageTimer = new System.Timers.Timer();
-            this.messageTimer.Interval = messagePulseIntervalMilliseconds;
-            this.messageTimer.AutoReset = true;
-            this.messageTimer.Elapsed += (s, e) => 
+            if (messagePulseIntervalMilliseconds.HasValue)
             {
-                this.OnSendPacket(out var outputPacket);
-                if (outputPacket?.Length > 0)
-                    this.Send(outputPacket);
-            };
+                this.messageTimer = new System.Timers.Timer();
+                this.messageTimer.Interval = messagePulseIntervalMilliseconds.Value;
+                this.messageTimer.AutoReset = true;
+                this.messageTimer.Elapsed += (s, e) =>
+                {
+                    this.OnSendPacket(out var outputPacket);
+                    if (outputPacket?.Length > 0)
+                        this.Send(outputPacket);
+                };
+            }
         }
 
         private void PortReader_DataReceived(PortAccessor sender, byte[] bytes)
@@ -84,7 +87,7 @@ namespace Trixter.XDream.API.Communications
 
             this.BeforeDisconnect();
 
-            this.messageTimer.Stop();
+            this.messageTimer?.Stop();
             this.port.Disconnect();
         }
 
