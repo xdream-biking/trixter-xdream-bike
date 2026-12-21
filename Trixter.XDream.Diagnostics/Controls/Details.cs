@@ -1,15 +1,8 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 using Trixter.XDream.API;
 using Trixter.XDream.API.Communications;
-using Trixter.XDream.API.Meters;
 
 namespace Trixter.XDream.Diagnostics.Controls
 {
@@ -33,7 +26,7 @@ namespace Trixter.XDream.Diagnostics.Controls
         /// <summary>
         /// The minimum number of milliseconds between each update.
         /// </summary>
-        [Browsable(true), Category(Constants.BehaviorCategory)]
+        [Browsable(true), Category(Trixter.XDream.Shared.Controls.Constants.BehaviorCategory)]
         public int UpdateInterval
         {
             get => this.updateInterval;
