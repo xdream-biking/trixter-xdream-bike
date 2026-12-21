@@ -15,6 +15,9 @@
   </Project>
   <Project Path="Trixter.XDream.API/Trixter.XDream.API.csproj" />
   <Project Path="Trixter.XDream.Diagnostics/Trixter.XDream.Diagnostics.csproj" />
+  <Project Path="Trixter.XDream.Shared/Trixter.XDream.Shared.csproj">
+    <BuildType Solution="Signed Release|*" Project="Debug" />
+  </Project>
   <Project Path="Trixter.XDream.TestController/Trixter.XDream.TestController.csproj">
     <BuildType Solution="Signed Release|*" Project="Release" />
     <Build Solution="Signed Release|*" Project="false" />

@@ -1,4 +1,6 @@
 ﻿
+using Trixter.XDream.Shared.Controls;
+
 namespace Trixter.XDream.TestController
 {
     partial class ControllerForm
@@ -99,7 +101,7 @@ namespace Trixter.XDream.TestController
             this.nudU07 = new System.Windows.Forms.NumericUpDown();
             this.nudU06 = new System.Windows.Forms.NumericUpDown();
             this.nudU02 = new System.Windows.Forms.NumericUpDown();
-            this.vblResistance = new Trixter.XDream.Diagnostics.Controls.ValueBar();
+            this.vblResistance = new ValueBar();
             ((System.ComponentModel.ISupportInitialize)(this.tbFlywheelSpeed)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.tbSteering)).BeginInit();
             this.gbControls.SuspendLayout();
@@ -1166,7 +1168,7 @@ namespace Trixter.XDream.TestController
         private System.Windows.Forms.ToolStripComboBox tscSerialPorts;
         private System.Windows.Forms.ToolStripButton tsbConnect;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator1;
-        private Diagnostics.Controls.ValueBar vblResistance;
+        private ValueBar vblResistance;
         private System.Windows.Forms.Label lb0;
         private System.Windows.Forms.Label lb250;
         private System.Windows.Forms.CheckBox cbConnectCrank;
