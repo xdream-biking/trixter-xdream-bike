@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Windows.Forms;
 using Trixter.XDream.API;
 using Trixter.XDream.API.Communications;
 using Trixter.XDream.API.Generators;

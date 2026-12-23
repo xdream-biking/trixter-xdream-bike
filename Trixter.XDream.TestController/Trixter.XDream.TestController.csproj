@@ -4,8 +4,7 @@
     <TargetFrameworks>net10.0-windows</TargetFrameworks>
     <LangVersion>7.3</LangVersion>
     <Nullable>disable</Nullable>
-    <UseWindowsForms>true</UseWindowsForms>
-    <NoWarn>WFO1000</NoWarn>
+    <UseWPF>true</UseWPF>
     <StartupObject>Trixter.XDream.TestController.Program</StartupObject>
     <ApplicationIcon>White-X.ico</ApplicationIcon>
     <Authors>David Mason</Authors>
@@ -18,7 +17,7 @@
     <Configurations>Debug;Release;Signed Release</Configurations>
   </PropertyGroup>
   <ItemGroup>
-    <Content Include="White-X.ico" />
+    <Resource Include="White-X.ico" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Trixter.XDream.API\Trixter.XDream.API.csproj" />
