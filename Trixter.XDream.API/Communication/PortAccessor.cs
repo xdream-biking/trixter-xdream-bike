@@ -44,7 +44,7 @@ namespace Trixter.XDream.API.Communications
         internal static int RetryIntervalMilliseconds 
         { 
             get => retryIntervalMilliseconds; 
-            set { retryIntervalMilliseconds = Math.Max(MinimumRetryIntervalMilliseconds, value); }
+            set => retryIntervalMilliseconds = Math.Max(MinimumRetryIntervalMilliseconds, value);
         }
 
         public event PortDataReceivedEventHandler DataReceived;
