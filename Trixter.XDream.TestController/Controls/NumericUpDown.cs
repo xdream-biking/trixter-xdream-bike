@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -11,7 +11,10 @@ namespace Trixter.XDream.TestController.Controls
         private readonly TextBox textBox;
         private decimal minimum;
         private decimal maximum = 100;
-        private decimal value;
+
+        public static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
+            nameof(Value), typeof(decimal), typeof(NumericUpDown),
+            new FrameworkPropertyMetadata(0m, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault, OnValueChanged));
 
         public event EventHandler ValueChanged;
 
@@ -55,10 +58,10 @@ namespace Trixter.XDream.TestController.Controls
             get { return minimum; }
             set
             {
-                if (value > maximum)
-                    throw new ArgumentOutOfRangeException(nameof(value), "Minimum cannot exceed maximum.");
                 minimum = value;
-                if (this.value < minimum)
+                if (maximum < minimum)
+                    maximum = minimum;
+                if (Value < minimum)
                     Value = minimum;
             }
         }
@@ -68,10 +71,10 @@ namespace Trixter.XDream.TestController.Controls
             get { return maximum; }
             set
             {
-                if (value < minimum)
-                    throw new ArgumentOutOfRangeException(nameof(value), "Maximum cannot be less than minimum.");
                 maximum = value;
-                if (this.value > maximum)
+                if (minimum > maximum)
+                    minimum = maximum;
+                if (Value > maximum)
                     Value = maximum;
             }
         }
@@ -80,16 +83,24 @@ namespace Trixter.XDream.TestController.Controls
 
         public decimal Value
         {
-            get { return value; }
-            set
+            get { return (decimal)GetValue(ValueProperty); }
+            set { SetCurrentValue(ValueProperty, value); }
+        }
+
+        private static void OnValueChanged(DependencyObject sender, DependencyPropertyChangedEventArgs e)
+        {
+            NumericUpDown control = (NumericUpDown)sender;
+            decimal newValue = (decimal)e.NewValue;
+            decimal boundedValue = Math.Max(control.minimum, Math.Min(control.maximum, newValue));
+            if (newValue != boundedValue)
             {
-                decimal boundedValue = Math.Max(minimum, Math.Min(maximum, value));
-                bool changed = this.value != boundedValue;
-                this.value = boundedValue;
-                textBox.Text = this.value.ToString(CultureInfo.CurrentCulture);
-                if (changed)
-                    ValueChanged?.Invoke(this, EventArgs.Empty);
+                control.SetCurrentValue(ValueProperty, boundedValue);
+                return;
             }
+
+            control.textBox.Text = boundedValue.ToString(CultureInfo.CurrentCulture);
+            if ((decimal)e.OldValue != boundedValue)
+                control.ValueChanged?.Invoke(control, EventArgs.Empty);
         }
 
         private void TextBox_LostKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
@@ -122,7 +133,8 @@ namespace Trixter.XDream.TestController.Controls
             if (decimal.TryParse(textBox.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out parsed))
                 Value = parsed;
             else
-                textBox.Text = value.ToString(CultureInfo.CurrentCulture);
+                textBox.Text = Value.ToString(CultureInfo.CurrentCulture);
         }
     }
 }
+

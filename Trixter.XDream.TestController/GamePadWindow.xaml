@@ -24,7 +24,7 @@
         <TextBlock Canvas.Left="210" Canvas.Top="188" Width="110" Text="Right (Back) Gears" TextAlignment="Right" />
         <Button x:Name="bnLeftGearUp" Canvas.Left="14" Canvas.Top="207" Content="Ins" Width="64" Height="20" Padding="0" />
         <Button x:Name="bnLeftGearDown" Canvas.Left="14" Canvas.Top="232" Content="Del" Width="64" Height="20" Padding="0" />
-        <CheckBox x:Name="cbSeated" Canvas.Left="118" Canvas.Top="232" Content="Space (Seated)" />
+        <CheckBox x:Name="cbSeated" IsChecked="{Binding Seated, Mode=TwoWay}" Canvas.Left="118" Canvas.Top="232" Content="Space (Seated)" />
         <Button x:Name="bnRightGearUp" Canvas.Left="256" Canvas.Top="207" Content="PgUp" Width="64" Height="20" Padding="0" />
         <Button x:Name="bnRightGearDown" Canvas.Left="256" Canvas.Top="232" Content="PgDn" Width="64" Height="20" Padding="0" />
         <Button x:Name="bnUp" Canvas.Left="54" Canvas.Top="266" Content="Up" Width="64" Height="20" Padding="0" />

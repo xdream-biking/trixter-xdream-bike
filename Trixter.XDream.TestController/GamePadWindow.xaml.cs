@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using System.Windows.Media;
 using Trixter.XDream.API;
 
 namespace Trixter.XDream.TestController
@@ -11,43 +10,18 @@ namespace Trixter.XDream.TestController
     public partial class GamePadWindow : Window
     {
         private const double ControlRadius = 5;
+        private readonly GamePadWindowViewModel viewModel;
+        private readonly Dictionary<Key, Button> keyButtons = new Dictionary<Key, Button>();
         private Point controlPoint;
         private Point controlOrigin;
         private bool controlling;
-        private Controller controller;
-        private readonly Dictionary<Key, Button> keyButtons = new Dictionary<Key, Button>();
 
-        internal Controller Controller
+        internal GamePadWindow(GamePadWindowViewModel viewModel)
         {
-            get { return controller; }
-            set
-            {
-                if (controller != null)
-                    throw new InvalidOperationException("Controller is already assigned.");
-                controller = value ?? throw new ArgumentNullException(nameof(value));
-                cbSeated.IsChecked = controller.State.Seated;
-            }
-        }
-
-        public GamePadWindow()
-        {
+            this.viewModel = viewModel ?? throw new ArgumentNullException(nameof(viewModel));
             InitializeComponent();
+            DataContext = viewModel;
             Loaded += GamePadWindow_Loaded;
-            cbSeated.Checked += Seated_Changed;
-            cbSeated.Unchecked += Seated_Changed;
-            SetButtonFlags();
-            SetKeyBindings();
-        }
-
-        private void GamePadWindow_Loaded(object sender, RoutedEventArgs e)
-        {
-            controlOrigin = new Point(controlCanvas.ActualWidth / 2, controlCanvas.ActualHeight * 3 / 4);
-            controlPoint = controlOrigin;
-            DrawControlPoint();
-        }
-
-        private void SetButtonFlags()
-        {
             SetButtonFlag(bnLeft, XDreamControllerButtons.LeftArrow);
             SetButtonFlag(bnRight, XDreamControllerButtons.RightArrow);
             SetButtonFlag(bnUp, XDreamControllerButtons.UpArrow);
@@ -59,19 +33,6 @@ namespace Trixter.XDream.TestController
             SetButtonFlag(bnRed, XDreamControllerButtons.Red);
             SetButtonFlag(bnBlue, XDreamControllerButtons.Blue);
             SetButtonFlag(bnGreen, XDreamControllerButtons.Green);
-        }
-
-        private void SetButtonFlag(Button button, XDreamControllerButtons flag)
-        {
-            button.Tag = flag;
-            button.PreviewMouseDown += Button_Pressed;
-            button.PreviewMouseUp += Button_Released;
-            button.PreviewKeyDown += Button_KeyDown;
-            button.PreviewKeyUp += Button_KeyUp;
-        }
-
-        private void SetKeyBindings()
-        {
             keyButtons[Key.Up] = bnUp;
             keyButtons[Key.Down] = bnDown;
             keyButtons[Key.Left] = bnLeft;
@@ -83,6 +44,22 @@ namespace Trixter.XDream.TestController
             keyButtons[Key.Delete] = bnLeftGearDown;
             keyButtons[Key.PageUp] = bnRightGearUp;
             keyButtons[Key.PageDown] = bnRightGearDown;
+        }
+
+        private void GamePadWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            controlOrigin = new Point(controlCanvas.ActualWidth / 2, controlCanvas.ActualHeight * 3 / 4);
+            controlPoint = controlOrigin;
+            DrawControlPoint();
+        }
+
+        private void SetButtonFlag(Button button, XDreamControllerButtons flag)
+        {
+            button.Tag = flag;
+            button.PreviewMouseDown += Button_Pressed;
+            button.PreviewMouseUp += Button_Released;
+            button.PreviewKeyDown += Button_KeyDown;
+            button.PreviewKeyUp += Button_KeyUp;
         }
 
         private bool IsControlPoint(Point point)
@@ -98,7 +75,6 @@ namespace Trixter.XDream.TestController
             controlling = IsControlPoint(location);
             if (!controlling)
                 return;
-
             controlCanvas.CaptureMouse();
             UpdateController(location);
             e.Handled = true;
@@ -114,13 +90,22 @@ namespace Trixter.XDream.TestController
         {
             if (!controlling)
                 return;
-
             controlPoint = controlOrigin;
             controlling = false;
             controlCanvas.ReleaseMouseCapture();
             DrawControlPoint();
-            UpdateController(controlPoint);
+            viewModel.UpdateController(controlPoint.X, controlPoint.Y, controlCanvas.ActualWidth, controlCanvas.ActualHeight, controlOrigin.Y);
             e.Handled = true;
+        }
+
+        private void UpdateController(Point location)
+        {
+            double width = controlCanvas.ActualWidth;
+            double height = controlCanvas.ActualHeight;
+            location = new Point(Math.Max(0, Math.Min(width, location.X)), Math.Max(0, Math.Min(height, location.Y)));
+            controlPoint = location;
+            DrawControlPoint();
+            viewModel.UpdateController(location.X, location.Y, width, height, controlOrigin.Y);
         }
 
         private void DrawControlPoint()
@@ -133,42 +118,17 @@ namespace Trixter.XDream.TestController
             controlLine.Y2 = controlPoint.Y;
         }
 
-        private void UpdateController(Point location)
-        {
-            double width = controlCanvas.ActualWidth;
-            double height = controlCanvas.ActualHeight;
-            location = new Point(Math.Max(0, Math.Min(width, location.X)), Math.Max(0, Math.Min(height, location.Y)));
-            controlPoint = location;
-            DrawControlPoint();
-            controller.State.Steering = width <= 0 ? Constants.MidSteering : (int)(255d * location.X / width);
-
-            double deltaY = controlOrigin.Y - location.Y;
-            if (deltaY >= 0)
-            {
-                controller.CrankRPM = controlOrigin.Y <= 0 ? 0 : (int)(300d * deltaY / controlOrigin.Y);
-                controller.State.LeftBrake = controller.State.RightBrake = Constants.MaxBrake;
-            }
-            else
-            {
-                controller.CrankRPM = 0;
-                double bottomHeight = height - controlOrigin.Y;
-                int brake = bottomHeight <= 0 ? Constants.MaxBrake :
-                    (int)(Constants.MaxBrake + (double)(Constants.MaxBrake - Constants.MinBrake) * deltaY / bottomHeight);
-                controller.State.LeftBrake = controller.State.RightBrake = brake;
-            }
-            controller.Send();
-        }
-
         private void Button_Pressed(object sender, MouseButtonEventArgs e)
         {
-            SetButtonPressed((Button)sender, true);
-            ((Button)sender).CaptureMouse();
+            Button button = (Button)sender;
+            viewModel.SetButtonState((XDreamControllerButtons)button.Tag, true);
+            button.CaptureMouse();
         }
 
         private void Button_Released(object sender, MouseButtonEventArgs e)
         {
-            SetButtonPressed((Button)sender, false);
             Button button = (Button)sender;
+            viewModel.SetButtonState((XDreamControllerButtons)button.Tag, false);
             if (button.IsMouseCaptured)
                 button.ReleaseMouseCapture();
         }
@@ -177,7 +137,7 @@ namespace Trixter.XDream.TestController
         {
             if (e.Key == Key.Space || e.Key == Key.Enter)
             {
-                SetButtonPressed((Button)sender, true);
+                viewModel.SetButtonState((XDreamControllerButtons)((Button)sender).Tag, true);
                 e.Handled = true;
             }
         }
@@ -186,27 +146,9 @@ namespace Trixter.XDream.TestController
         {
             if (e.Key == Key.Space || e.Key == Key.Enter)
             {
-                SetButtonPressed((Button)sender, false);
+                viewModel.SetButtonState((XDreamControllerButtons)((Button)sender).Tag, false);
                 e.Handled = true;
             }
-        }
-
-        private void SetButtonPressed(Button button, bool pressed)
-        {
-            XDreamControllerButtons flag = (XDreamControllerButtons)button.Tag;
-            if (pressed)
-                controller.State.Buttons |= flag;
-            else
-                controller.State.Buttons &= ~flag;
-            controller.Send();
-        }
-
-        private void Seated_Changed(object sender, RoutedEventArgs e)
-        {
-            if (controller == null)
-                return;
-            controller.State.Seated = cbSeated.IsChecked == true;
-            controller.Send();
         }
 
         private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
@@ -215,12 +157,12 @@ namespace Trixter.XDream.TestController
                 return;
             if (e.Key == Key.Space)
             {
-                cbSeated.IsChecked = !cbSeated.IsChecked;
+                viewModel.ToggleSeated();
                 e.Handled = true;
             }
             else if (keyButtons.TryGetValue(e.Key, out Button button))
             {
-                SetButtonPressed(button, true);
+                viewModel.SetButtonState((XDreamControllerButtons)button.Tag, true);
                 e.Handled = true;
             }
         }
@@ -231,7 +173,7 @@ namespace Trixter.XDream.TestController
                 return;
             if (keyButtons.TryGetValue(e.Key, out Button button))
             {
-                SetButtonPressed(button, false);
+                viewModel.SetButtonState((XDreamControllerButtons)button.Tag, false);
                 e.Handled = true;
             }
         }
