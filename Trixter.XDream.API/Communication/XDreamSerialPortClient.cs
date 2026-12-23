@@ -1,9 +1,8 @@
 ﻿using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.IO.Ports;
 using System.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 
 namespace Trixter.XDream.API.Communications
@@ -13,11 +12,13 @@ namespace Trixter.XDream.API.Communications
     /// </summary>
     public class XDreamSerialPortClient : XDreamSerialPortBase, XDreamClient
     {
+        private const int detectionTimeoutMilliseconds = 500;
+
         public const int MaxResistance = XDreamSerialData.MaxResistance;
         public const int ResistancePulseIntervalMilliseconds = 10;
         private const int DefaultDisconnectTimeoutMilliseconds = 1000;
         private const int DisconnectCheckIntervalMilliseconds = 100;
-
+        
         readonly object disconnectSync = new object();
         System.Timers.Timer disconnectTimer;
         int disconnectTimeoutMilliseconds = DefaultDisconnectTimeoutMilliseconds;
@@ -168,40 +169,57 @@ namespace Trixter.XDream.API.Communications
             if (ports == null)
                 ports = SerialPort.GetPortNames() ?? Array.Empty<string>();
 
-            var checks = ports.Select(p => System.Threading.Tasks.Task.Factory.StartNew(() => TryPort(p))).ToArray();
-            Task.WaitAll(checks);
+            if (ports.Length == 0)
+                return ports;
 
-            var result = checks.Select((b, i) => new { Success = b.Result, Port = ports[i] }).Where(x => x.Success).Select(x => x.Port).ToArray();
-            return result;
+            ports = ports
+                .Where(portName => !String.IsNullOrWhiteSpace(portName))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+            Task<bool>[] tasks = ports
+                .Select(portName => Task.Run(() => TryPort(portName)))
+                .ToArray();
+
+            // If it hasn't responded in 500ms, it's unlikely to.
+            Task.WhenAll(tasks).Wait(detectionTimeoutMilliseconds);
+
+            return tasks
+                .Select((task, index) => task.Status == TaskStatus.RanToCompletion && task.Result ? ports[index] : null)
+                .Where(portName => portName != null)
+                .OrderBy(portName => portName, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
         }
 
 
-        private static bool TryPort(string portName)
+        private static async Task<bool> TryPort(string portName)
         {
-            if (string.IsNullOrWhiteSpace(portName))
-                return false;
-
-            List<XDreamState> messages = new List<XDreamState>(100);
-
-            using (XDreamSerialPortClient port = new XDreamSerialPortClient())
+            try
             {
-                try
+                using (XDreamSerialPortClient port = new XDreamSerialPortClient())
                 {
-                    port.StateUpdated += (s, m) => messages.Add(m);
-                    port.Connect(portName);
-                    Thread.Sleep(1000);
+                    var packetReceived = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+                    port.StateUpdated += (sender, message) => packetReceived.TrySetResult(true);
 
+                    try
+                    {
+                        port.Connect(portName);
+                    }
+                    catch
+                    {
+                        // Ignore exceptions, just means this port isn't usable
+                        return false;
+                    }
+
+                    Task completedTask = await Task.WhenAny(packetReceived.Task, Task.Delay(detectionTimeoutMilliseconds)).ConfigureAwait(false);
+                    return completedTask == packetReceived.Task;
                 }
-                catch (Exception)
-                {
-                    // just keep trying
-                    // TODO: add some sort of error state property to report this
-                }
-
-
             }
-            return messages.Count > 0;
+            catch
+            {
+                // Ignore exceptions, just means this port isn't usable
+                return false;
+            }
         }
-
     }
 }
