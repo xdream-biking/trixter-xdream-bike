@@ -27,7 +27,7 @@ A .NET Standard 2.0 client API which provides classes to:
 
 # Trixter.XDream.Diagnostics
 
-A replacement for the console and UI test applications that were supplied with the X-Dream software.
+A WPF replacement for the console and UI test applications that were supplied with the X-Dream software. Its appearance follows the TestController theme; the screenshots below show the earlier interface.
 
 So far the improvements over the originals are:
 - graphic user interface

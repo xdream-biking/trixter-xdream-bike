@@ -1,0 +1,221 @@
+<UserControl x:Class="Trixter.XDream.Diagnostics.Controls.Wpf.DetailsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/Trixter.XDream.Diagnostics;component/Themes/DiagnosticsTheme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter" />
+            <Style x:Key="ConnectedReadingValue" TargetType="TextBlock" BasedOn="{StaticResource ReadingValue}">
+                <Style.Triggers>
+                    <Trigger Property="IsEnabled" Value="False">
+                        <Setter Property="Visibility" Value="Hidden" />
+                    </Trigger>
+                </Style.Triggers>
+            </Style>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid Margin="8" IsEnabled="{Binding IsConnected}">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MinWidth="420" />
+            <ColumnDefinition Width="200" />
+        </Grid.ColumnDefinitions>
+
+        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="0,0,4,0">
+                <GroupBox Header="Inputs" Margin="0,0,0,8">
+                    <Grid Margin="8,6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Text="Steering" Style="{StaticResource ReadingLabel}" VerticalAlignment="Center" />
+                        <ProgressBar Grid.Row="0" Grid.Column="1" Height="16" VerticalAlignment="Center" Margin="0,3" Maximum="255" Value="{Binding Steering, Mode=OneWay}" />
+                        <Border Grid.Row="0" Grid.Column="2" Style="{StaticResource ReadingBorder}" Margin="8,3,0,3" MinWidth="48">
+                            <TextBlock Text="{Binding Steering}" Style="{StaticResource ConnectedReadingValue}" TextAlignment="Right" />
+                        </Border>
+
+                        <TextBlock Grid.Row="1" Text="Left Brake" Style="{StaticResource ReadingLabel}" VerticalAlignment="Center" />
+                        <ProgressBar Grid.Row="1" Grid.Column="1" Height="16" VerticalAlignment="Center" Margin="0,3" Maximum="100" Value="{Binding LeftBrakePercent, Mode=OneWay}" />
+                        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource ReadingBorder}" Margin="8,3,0,3" MinWidth="48">
+                            <TextBlock Text="{Binding LeftBrake}" Style="{StaticResource ConnectedReadingValue}" TextAlignment="Right" />
+                        </Border>
+
+                        <TextBlock Grid.Row="2" Text="Right Brake" Style="{StaticResource ReadingLabel}" VerticalAlignment="Center" />
+                        <ProgressBar Grid.Row="2" Grid.Column="1" Height="16" VerticalAlignment="Center" Margin="0,3" Maximum="100" Value="{Binding RightBrakePercent, Mode=OneWay}" />
+                        <Border Grid.Row="2" Grid.Column="2" Style="{StaticResource ReadingBorder}" Margin="8,3,0,3" MinWidth="48">
+                            <TextBlock Text="{Binding RightBrake}" Style="{StaticResource ConnectedReadingValue}" TextAlignment="Right" />
+                        </Border>
+                        <UniformGrid Grid.Row="3" Grid.ColumnSpan="3" Columns="2" Margin="0,6,0,0">
+                            <UniformGrid.Resources>
+                                <Style TargetType="CheckBox" BasedOn="{StaticResource Indicator}">
+                                    <Setter Property="Margin" Value="0,4,8,4" />
+                                </Style>
+                            </UniformGrid.Resources>
+                            <CheckBox Content="Left Gear Up" FlowDirection="RightToLeft" HorizontalAlignment="Right" Margin="0,4,12,4" IsChecked="{Binding FrontGearUp, Mode=OneWay}" />
+                            <CheckBox Content="Right Gear Up" IsChecked="{Binding BackGearUp, Mode=OneWay}" />
+                            <CheckBox Content="Left Gear Down" FlowDirection="RightToLeft" HorizontalAlignment="Right" Margin="0,4,12,4" IsChecked="{Binding FrontGearDown, Mode=OneWay}" />
+                            <CheckBox Content="Right Gear Down" IsChecked="{Binding BackGearDown, Mode=OneWay}" />
+                        </UniformGrid>
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Header="Drivetrain" Margin="0,0,0,8">
+                    <Grid Margin="8,6">
+                        <Grid.Resources>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource ConnectedReadingValue}" />
+                            <Style x:Key="ValueBox" TargetType="Border" BasedOn="{StaticResource ReadingBorder}">
+                                <Setter Property="MinWidth" Value="90" />
+                                <Setter Property="Margin" Value="0,3,0,3" />
+                                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                            </Style>
+                        </Grid.Resources>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="24" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Crank position" Style="{StaticResource ReadingLabel}" />
+                        <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource ValueBox}">
+                            <TextBlock Text="{Binding CrankPosition}" Style="{StaticResource ConnectedReadingValue}" />
+                        </Border>
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Crank speed" Style="{StaticResource ReadingLabel}" />
+                        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource ValueBox}">
+                            <TextBlock Text="{Binding CrankRpm, StringFormat={}{0} RPM}" Style="{StaticResource ConnectedReadingValue}" />
+                        </Border>
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Crank direction" Style="{StaticResource ReadingLabel}" />
+                        <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource ValueBox}">
+                            <TextBlock Text="{Binding CrankDirection}" Style="{StaticResource ConnectedReadingValue}" />
+                        </Border>
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Crank revolutions" Style="{StaticResource ReadingLabel}" />
+                        <Border Grid.Row="3" Grid.Column="1" Style="{StaticResource ValueBox}">
+                            <TextBlock Text="{Binding CrankRevolutions, StringFormat=N1}" Style="{StaticResource ConnectedReadingValue}" />
+                        </Border>
+
+                        <TextBlock Grid.Row="0" Grid.Column="3" Text="Flywheel speed" Style="{StaticResource ReadingLabel}" />
+                        <Border Grid.Row="0" Grid.Column="4" Style="{StaticResource ValueBox}">
+                            <TextBlock Text="{Binding FlywheelRpm, StringFormat={}{0} RPM}" Style="{StaticResource ConnectedReadingValue}" />
+                        </Border>
+                        <TextBlock Grid.Row="1" Grid.Column="3" Text="Flywheel revolutions" Style="{StaticResource ReadingLabel}" />
+                        <Border Grid.Row="1" Grid.Column="4" Style="{StaticResource ValueBox}">
+                            <TextBlock Text="{Binding FlywheelRevolutions, StringFormat=N1}" Style="{StaticResource ConnectedReadingValue}" />
+                        </Border>
+                        <TextBlock Grid.Row="2" Grid.Column="3" Text="Power" Style="{StaticResource ReadingLabel}" />
+                        <Border Grid.Row="2" Grid.Column="4" Style="{StaticResource ValueBox}">
+                            <TextBlock Text="{Binding Power, StringFormat={}{0} W}" Style="{StaticResource ConnectedReadingValue}" />
+                        </Border>
+                        <TextBlock Grid.Row="3" Grid.Column="3" Text="Total energy" Style="{StaticResource ReadingLabel}" />
+                        <Border Grid.Row="3" Grid.Column="4" Style="{StaticResource ValueBox}">
+                            <TextBlock Text="{Binding EnergyKilojoules, StringFormat={}{0:0.00} kJ}" Style="{StaticResource ConnectedReadingValue}" />
+                        </Border>
+                    </Grid>
+                </GroupBox>
+
+                <GroupBox Header="Rider" Margin="0,0,0,8">
+                    <StackPanel Orientation="Horizontal" Margin="8,6">
+                        <TextBlock Text="Heart rate" Style="{StaticResource ReadingLabel}" VerticalAlignment="Center" />
+                        <Border Style="{StaticResource ReadingBorder}" MinWidth="90">
+                            <TextBlock Text="{Binding HeartRate, StringFormat={}{0} BPM}" Style="{StaticResource ConnectedReadingValue}" />
+                        </Border>
+                        <CheckBox Content="Seated" IsChecked="{Binding Seated, Mode=OneWay}" Style="{StaticResource Indicator}" Margin="24,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                </GroupBox>
+
+                <GroupBox Header="Dashboard Controls" Margin="0,0,0,8">
+                    <Grid Margin="8,4" HorizontalAlignment="Center">
+                        <Grid.Resources>
+                            <Style TargetType="CheckBox" BasedOn="{StaticResource Indicator}">
+                                <Setter Property="Margin" Value="0,4,8,4" />
+                            </Style>
+                        </Grid.Resources>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Grid Grid.Column="0" Margin="0,0,32,0" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <CheckBox Grid.Row="0" Grid.ColumnSpan="2" Content="Up" HorizontalAlignment="Center" IsChecked="{Binding UpArrow, Mode=OneWay}" />
+                            <CheckBox Grid.Row="1" Grid.Column="0" Content="Left" HorizontalAlignment="Left" Margin="0,4,16,4" IsChecked="{Binding LeftArrow, Mode=OneWay}" />
+                            <CheckBox Grid.Row="1" Grid.Column="1" Content="Right" HorizontalAlignment="Right" Margin="16,4,0,4" IsChecked="{Binding RightArrow, Mode=OneWay}" />
+                            <CheckBox Grid.Row="2" Grid.ColumnSpan="2" Content="Down" HorizontalAlignment="Center" IsChecked="{Binding DownArrow, Mode=OneWay}" />
+                        </Grid>
+
+                        <Grid Grid.Column="1" VerticalAlignment="Center">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <CheckBox Grid.Row="0" Grid.ColumnSpan="2" Content="Blue" HorizontalAlignment="Center" IsChecked="{Binding Blue, Mode=OneWay}" />
+                            <CheckBox Grid.Row="1" Grid.Column="0" Content="Red" HorizontalAlignment="Left" Margin="0,4,16,4" IsChecked="{Binding Red, Mode=OneWay}" />
+                            <CheckBox Grid.Row="1" Grid.Column="1" Content="Green" HorizontalAlignment="Right" Margin="16,4,0,4" IsChecked="{Binding Green, Mode=OneWay}" />
+                        </Grid>
+                    </Grid>
+                </GroupBox>
+            </StackPanel>
+        </ScrollViewer>
+
+        <GroupBox Grid.Column="1" Header="Resistance" VerticalAlignment="Stretch" Margin="4,0,0,0">
+            <Grid Margin="6">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <CheckBox Style="{StaticResource FilledSquareCheckBox}" Content="Apply Brakes" IsChecked="{Binding ApplyBrakes}" Margin="0,0,0,14" />
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Base Resistance" TextAlignment="Center" TextWrapping="Wrap" />
+                    <TextBlock Grid.Column="1" Text="Applied Resistance" TextAlignment="Center" TextWrapping="Wrap" />
+                    <Slider Grid.Row="1" Orientation="Vertical" MinHeight="280" HorizontalAlignment="Center" Minimum="0" Maximum="{Binding MaxResistance}" Value="{Binding Resistance, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" TickFrequency="5" TickPlacement="Both" SmallChange="1" Margin="0,8,0,4" />
+                    <ProgressBar Grid.Row="1" Grid.Column="1" Orientation="Vertical" MinHeight="280" Width="18" HorizontalAlignment="Center" Maximum="{Binding MaxResistance}" Value="{Binding ActualResistance, Mode=OneWay}" Margin="0,8,0,4" />
+                    <Border Grid.Row="2" Style="{StaticResource ReadingBorder}" HorizontalAlignment="Center" Margin="0,4">
+                        <TextBlock Text="{Binding Resistance}" Style="{StaticResource ConnectedReadingValue}" TextAlignment="Center" />
+                    </Border>
+                    <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource ReadingBorder}" HorizontalAlignment="Center" Margin="0,4">
+                        <TextBlock Text="{Binding ActualResistance}" Style="{StaticResource ConnectedReadingValue}" TextAlignment="Center" />
+                    </Border>
+                </Grid>
+            </Grid>
+        </GroupBox>
+    </Grid>
+
+</UserControl>

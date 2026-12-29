@@ -1,0 +1,46 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="ControllerTheme.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+  <Style x:Key="ReadingLabel" TargetType="TextBlock">
+    <Setter Property="Margin" Value="0,4,10,4" />
+    <Setter Property="Foreground" Value="{StaticResource SecondaryTextBrush}" />
+  </Style>
+  <Style x:Key="ReadingValue" TargetType="TextBlock">
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style x:Key="ReadingBorder" TargetType="Border">
+    <Setter Property="BorderBrush" Value="{StaticResource SurfaceBorderBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="Background" Value="{StaticResource SurfaceBrush}" />
+    <Setter Property="Padding" Value="4,2" />
+    <Setter Property="Margin" Value="0,3,8,3" />
+    <Setter Property="MinWidth" Value="42" />
+    <Setter Property="MinHeight" Value="24" />
+  </Style>
+  <ControlTemplate x:Key="FilledSquareCheckBoxTemplate" TargetType="CheckBox">
+    <StackPanel Orientation="Horizontal" Background="Transparent">
+      <Border x:Name="Box" Width="16" Height="16" VerticalAlignment="Center"
+              BorderBrush="{StaticResource SurfaceBorderBrush}" BorderThickness="1" Background="{StaticResource SurfaceBrush}">
+        <Rectangle x:Name="Fill" Margin="3" Fill="{StaticResource AccentBrush}" Visibility="Collapsed" />
+      </Border>
+      <ContentPresenter Margin="6,0,0,0" VerticalAlignment="Center" RecognizesAccessKey="True" />
+    </StackPanel>
+    <ControlTemplate.Triggers>
+      <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="Fill" Property="Visibility" Value="Visible" />
+      </Trigger>
+      <Trigger Property="IsEnabled" Value="False">
+        <Setter Property="Opacity" Value="0.5" />
+      </Trigger>
+    </ControlTemplate.Triggers>
+  </ControlTemplate>
+  <Style x:Key="FilledSquareCheckBox" TargetType="CheckBox">
+    <Setter Property="Template" Value="{StaticResource FilledSquareCheckBoxTemplate}" />
+  </Style>  <Style x:Key="Indicator" TargetType="CheckBox" BasedOn="{StaticResource FilledSquareCheckBox}">
+    <Setter Property="Margin" Value="0,3,14,3" />
+    <Setter Property="IsHitTestVisible" Value="False" />
+    <Setter Property="Focusable" Value="False" />
+  </Style>
+</ResourceDictionary>

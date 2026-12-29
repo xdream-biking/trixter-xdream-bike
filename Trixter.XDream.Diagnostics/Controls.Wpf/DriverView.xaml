@@ -1,0 +1,25 @@
+<UserControl x:Class="Trixter.XDream.Diagnostics.Controls.Wpf.DriverView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <ResourceDictionary Source="/Trixter.XDream.Diagnostics;component/Themes/DiagnosticsTheme.xaml" />
+  </UserControl.Resources>
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <GroupBox Header="Group Policy" Margin="12">
+      <StackPanel Margin="8">
+        <TextBlock TextWrapping="Wrap" Text="At least some Trixter X-Dream V1 bikes use a PL2303 serial to USB chip. Windows driver support for this device was dropped in 2012. A working legacy driver may be automatically replaced by a newer driver that does not work. Group Policy can prevent Windows from updating it; this tab shows the settings on this PC." Margin="0,0,0,16" />
+        <TextBlock Text="Summary" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding PolicySummary}" TextWrapping="Wrap" Margin="0,4,0,12" />
+        <TextBlock Text="Opinion" FontWeight="SemiBold" />
+        <TextBlock Text="{Binding PolicyOpinion}" TextWrapping="Wrap" Margin="0,4,0,12" />
+        <WrapPanel>
+          <CheckBox Content="Blocking Enabled" IsChecked="{Binding PolicyBlocking, Mode=OneWay}" Style="{StaticResource Indicator}" />
+          <CheckBox Content="Retroactive Blocking" IsChecked="{Binding PolicyRetroactive, Mode=OneWay}" IsEnabled="{Binding PolicyRetroactiveEnabled}" Style="{StaticResource Indicator}" />
+        </WrapPanel>
+        <TextBlock Text="Known X-Dream Devices Registered" FontWeight="SemiBold" Margin="0,16,0,6" />
+        <ListBox ItemsSource="{Binding PolicyDevices}" MinHeight="100" />
+        <Button Content="Refresh" Command="{Binding RefreshPolicyCommand}" HorizontalAlignment="Left" Margin="0,10,0,0" />
+      </StackPanel>
+    </GroupBox>
+  </ScrollViewer>
+</UserControl>

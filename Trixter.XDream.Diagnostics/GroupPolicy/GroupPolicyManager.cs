@@ -44,43 +44,39 @@ namespace Trixter.XDream.Diagnostics
 
         private static bool TryGetDwordValue(RegistryKey key, string name)
         {
-            try
-            {
-                object value = key.GetValue(name, 0);
-                if (value is int i)
-                    return i != 0;
-            }
-            catch
-            {
-            }
-            return false;
+            object value = key.GetValue(name, 0);
+            if (value is int i)
+                return i != 0;
+            throw new InvalidOperationException($"The group policy value {name} is not a DWORD.");
         }
 
         public void Load()
         {
-            RegistryKey restrictionsKey = Registry.LocalMachine.OpenSubKey(Constants.RestrictionsKey);
-
-            if (restrictionsKey == null)
+            this.DenyDeviceIDs = false;
+            this.DenyDeviceIDsRetroactive = false;
+            this.Blockages = new Dictionary<string, string>();
+            this.BlockedDeviceIDs = Array.Empty<string>();
+            using (RegistryKey restrictionsKey = Registry.LocalMachine.OpenSubKey(Constants.RestrictionsKey))
             {
-                this.Blockages = new Dictionary<string, string>();
-                this.BlockedDeviceIDs = Array.Empty<String>();
-                return;
+                if (restrictionsKey == null)
+                    return;
+
+                this.DenyDeviceIDs = TryGetDwordValue(restrictionsKey, Constants.DenyDeviceIDs);
+                this.DenyDeviceIDsRetroactive = TryGetDwordValue(restrictionsKey, Constants.DenyDeviceIDsRetroactive);
+
+                using (RegistryKey denyDeviceIDsKey = restrictionsKey.OpenSubKey(Constants.DenyDeviceIDs))
+                {
+                    if (denyDeviceIDsKey == null)
+                        return;
+
+                    this.Blockages = denyDeviceIDsKey.GetValueNames()
+                        .Select(n => new { Name = n, Value = denyDeviceIDsKey.GetValue(n) })
+                        .Where(nv => nv.Value is string)
+                        .ToDictionary(nv => nv.Name, nv => nv.Value as string);
+
+                    this.BlockedDeviceIDs = this.Blockages.Values.Distinct().ToArray();
+                }
             }
-
-            this.DenyDeviceIDs = TryGetDwordValue(restrictionsKey, Constants.DenyDeviceIDs);
-            this.DenyDeviceIDsRetroactive = TryGetDwordValue(restrictionsKey, Constants.DenyDeviceIDsRetroactive);
-
-            RegistryKey denyDeviceIDsKey = restrictionsKey.OpenSubKey(Constants.DenyDeviceIDs);
-
-            if (denyDeviceIDsKey == null)
-                return;
-
-            this.Blockages = denyDeviceIDsKey.GetValueNames()
-                .Select(n=>new { Name = n, Value = denyDeviceIDsKey.GetValue(n) })
-                .Where(nv=>nv.Value is string)
-                .ToDictionary(nv=>nv.Name, nv=>nv.Value as string);
-
-            this.BlockedDeviceIDs = this.Blockages.Values.Distinct().ToArray();
         }
     }
 }

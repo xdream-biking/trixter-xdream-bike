@@ -1,0 +1,73 @@
+<UserControl x:Class="Trixter.XDream.Diagnostics.Controls.Wpf.CrankView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:Trixter.XDream.Diagnostics.Controls.Wpf"
+             xmlns:vm="clr-namespace:Trixter.XDream.Diagnostics.ViewModels">
+  <UserControl.Resources>
+    <ResourceDictionary Source="/Trixter.XDream.Diagnostics;component/Themes/DiagnosticsTheme.xaml" />
+  </UserControl.Resources>
+  <Grid Margin="8" IsEnabled="{Binding IsConnected}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+    <GroupBox Header="Crank Diagnostics">
+      <Grid>
+        <Viewbox Stretch="Uniform" Margin="10">
+          <ItemsControl ItemsSource="{Binding CrankPositions}" Width="360" Height="360">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <controls:CrankPositionPanel />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate>
+                <Ellipse Width="12" Height="12" Stroke="{StaticResource SurfaceBorderBrush}" ToolTip="{Binding Position}">
+                  <Ellipse.Style>
+                    <Style TargetType="Ellipse">
+                      <Setter Property="Fill" Value="#FFD84848" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Status}" Value="{x:Static vm:CrankVisitStatus.Visited}">
+                          <Setter Property="Fill" Value="#FF253247" />
+                        </DataTrigger>
+                        <DataTrigger Binding="{Binding Status}" Value="{x:Static vm:CrankVisitStatus.Current}">
+                          <Setter Property="Fill" Value="#FF1E90FF" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Ellipse.Style>
+                </Ellipse>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </Viewbox>
+        <StackPanel HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,10,10">
+          <DockPanel>
+            <TextBlock Text="Position" Width="65" />
+            <Border Style="{StaticResource ReadingBorder}">
+              <TextBlock Text="{Binding CrankPosition}" Style="{StaticResource ReadingValue}" />
+            </Border>
+          </DockPanel>
+          <DockPanel>
+            <TextBlock Text="RPM" Width="65" />
+            <Border Style="{StaticResource ReadingBorder}">
+              <TextBlock Text="{Binding CrankRpm}" Style="{StaticResource ReadingValue}" />
+            </Border>
+          </DockPanel>
+        </StackPanel>
+      </Grid>
+    </GroupBox>
+    <GroupBox Grid.Row="1" Header="Legend">
+      <WrapPanel Margin="4">
+        <Border Width="12" Height="12" Background="#FFD84848" Margin="0,0,5,0" />
+        <TextBlock Text="Unreported" Margin="0,0,14,0" />
+        <Border Width="12" Height="12" Background="#FF253247" Margin="0,0,5,0" />
+        <TextBlock Text="Reported" Margin="0,0,14,0" />
+        <Border Width="12" Height="12" Background="#FF1E90FF" Margin="0,0,5,0" />
+        <TextBlock Text="Reported within 1000 ms" Margin="0,0,14,0" />
+        <Button Content="{Binding PauseText}" Command="{Binding TogglePauseCommand}" Margin="0,0,6,0" />
+        <Button Content="Reset" Command="{Binding ResetCrankCommand}" />
+      </WrapPanel>
+    </GroupBox>
+  </Grid>
+</UserControl>
