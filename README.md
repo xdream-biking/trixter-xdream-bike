@@ -23,7 +23,8 @@ Help with the X-Dream mountain biking simulation software itself can be found in
 
 A .NET Standard 2.0 client API which provides classes to:
 - read status from and send resistance to a Trixter X-Dream Bike.
-- emulate a Trixter X-Dream Bike.
+- read fan voltage requests from the X-Dream mountain biking simulation via a virtual null-modem
+- emulate a Trixter X-Dream Bike via a virtual null-modem. 
 
 # Trixter.XDream.Diagnostics
 
