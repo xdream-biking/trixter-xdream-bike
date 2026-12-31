@@ -44,21 +44,20 @@ So far the improvements over the originals are:
 The utility has a graphic user interface that shows the state of the various controls and a slider bar to set flywheel resistance.
 Each brake applies 50% flywheel resistance.
 
-![image](https://github.com/user-attachments/assets/ef9ad901-cbdc-49e5-85c2-0d8c1befb8f7)
+<img width="653" height="669" alt="image" src="https://github.com/user-attachments/assets/f7f380c9-a4e5-4768-8596-702efe810a46" />
 
 ## Crank Tab
 
 The Crank tab shows information about activation from the crank position sensor, to show graphically if there is a problem with the crank sensor. 
 This could also be done by turning the crank very slowly and watching the crank position number on the Diagnostics tab or the test utility supplied with the X-Dream software.
 
-https://github.com/user-attachments/assets/91aed2b2-9df8-48e2-b423-215dfc9cc127
+https://github.com/user-attachments/assets/feb0b9a3-1496-4415-a141-ebd81a4dcc14
 
 ## Driver Tab
 
 This tab provides an opinion on the state of the bike's driver.
 
-![image](https://github.com/user-attachments/assets/ebefb94b-fa13-4ba3-b6ae-a7533c6b3fac)
-
+<img width="653" height="669" alt="image" src="https://github.com/user-attachments/assets/e33e3300-de0b-4428-8a35-f415e8203984" />
 
 
 
