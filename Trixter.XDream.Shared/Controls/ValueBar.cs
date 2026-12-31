@@ -3,7 +3,7 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace Trixter.XDream.Diagnostics.Controls
+namespace Trixter.XDream.Shared.Controls
 {
     public class ValueBar : Label
     {

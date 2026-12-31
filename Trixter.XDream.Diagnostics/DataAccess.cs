@@ -74,11 +74,15 @@ namespace Trixter.XDream.Diagnostics
 
                     this.xDreamMachine = value;
 
-                    if(value!=null)
+                    if (value != null)
+                    {
                         this.xDreamMachine.StateUpdated += this.Update;
+                    }
                 }
             }
         }
+
+      
 
         public XDreamState LastMessage { get; private set; }
 

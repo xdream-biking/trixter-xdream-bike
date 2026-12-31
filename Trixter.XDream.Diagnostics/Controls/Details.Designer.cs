@@ -1,4 +1,6 @@
-﻿namespace Trixter.XDream.Diagnostics.Controls
+﻿using Trixter.XDream.Shared.Controls;
+
+namespace Trixter.XDream.Diagnostics.Controls
 {
     partial class Details
     {
@@ -30,7 +32,7 @@
         {
             this.gbOutput = new System.Windows.Forms.GroupBox();
             this.lbAppliedResistance = new System.Windows.Forms.Label();
-            this.vbActualResistance = new Trixter.XDream.Diagnostics.Controls.ValueBar();
+            this.vbActualResistance = new ValueBar();
             this.cbApplyBrakes = new System.Windows.Forms.CheckBox();
             this.lbResistance = new System.Windows.Forms.Label();
             this.tbResistance = new System.Windows.Forms.TrackBar();
@@ -49,9 +51,9 @@
             this.lbCrankRevsValue = new System.Windows.Forms.Label();
             this.lbFlywheelRevs = new System.Windows.Forms.Label();
             this.lbFlywheelRevsValue = new System.Windows.Forms.Label();
-            this.vbRightBrake = new Trixter.XDream.Diagnostics.Controls.ValueBar();
-            this.vbLeftBrake = new Trixter.XDream.Diagnostics.Controls.ValueBar();
-            this.vbSteering = new Trixter.XDream.Diagnostics.Controls.ValueBar();
+            this.vbRightBrake = new ValueBar();
+            this.vbLeftBrake = new ValueBar();
+            this.vbSteering = new ValueBar();
             this.lbCrankDirection = new System.Windows.Forms.Label();
             this.lbCrankDirectionValue = new System.Windows.Forms.Label();
             this.lbCrankSpeed = new System.Windows.Forms.Label();

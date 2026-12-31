@@ -1,6 +1,6 @@
-﻿namespace Trixter.XDream.Diagnostics.Controls
+﻿namespace Trixter.XDream.Shared.Controls
 {
-    static class Constants
+    public static class Constants
     {
         public const string AppearanceCategory = "Appearance";
         public const string ValueCategory = "Value";

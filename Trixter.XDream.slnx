@@ -15,6 +15,7 @@
   </Project>
   <Project Path="Trixter.XDream.API/Trixter.XDream.API.csproj" />
   <Project Path="Trixter.XDream.Diagnostics/Trixter.XDream.Diagnostics.csproj" />
+  <Project Path="Trixter.XDream.Shared/Trixter.XDream.Shared.shproj" Id="1b6c4ae1-823d-4cdf-9e09-d570a70a94e1" />
   <Project Path="Trixter.XDream.TestController/Trixter.XDream.TestController.csproj">
     <BuildType Solution="Signed Release|*" Project="Release" />
     <Build Solution="Signed Release|*" Project="false" />

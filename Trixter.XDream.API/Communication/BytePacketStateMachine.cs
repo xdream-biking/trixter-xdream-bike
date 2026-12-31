@@ -43,7 +43,7 @@ namespace Trixter.XDream.API.Communications
             if (bytes.Count < this.messageSize)
                 return PacketState.Incomplete;
 
-            byte checksum = this.bytes.Take(this.messageSize - 1).Aggregate((b0, b1) => (byte)(b0 ^ b1));
+            byte checksum = this.bytes.Take(this.messageSize - 1).Aggregate((current, value) => (byte)(current ^ value));
             if (b == checksum)
             {
                 this.LastPacket = this.bytes.ToArray();

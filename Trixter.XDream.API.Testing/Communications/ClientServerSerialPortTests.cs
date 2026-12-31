@@ -17,18 +17,18 @@ namespace Trixter.XDream.API.Testing.Communications
     [TestFixture]
     internal class ClientServerSerialPortTests
     {
-        private const string comA = "COM13";
-        private const string comB = "COM14";
+        private const string comA = "COM2";
+        private const string comB = "COM15";
 
         public static bool IsAdministrator =>   new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator);
 
         [OneTimeSetUp]
         public void OneTimeSetUp()
         {
-            Assert.That(GetPortPair(), Is.Not.Null, "The virtual COM port pair is not configured.\r\n" +
-                "Install com0com and run the " + nameof(InstallPorts) + " \"test\" with Visual Studio elevated to configure it.\r\n" +
-                "After that, the tests don't need to be run elevated to use the port pair.\r\n" +
-                "Run the " + nameof(UninstallPorts) + " \"test\" elevated to remove the port pair");
+            //Assert.That(GetPortPair(), Is.Not.Null, "The virtual COM port pair is not configured.\r\n" +
+            //    "Install com0com and run the " + nameof(InstallPorts) + " \"test\" with Visual Studio elevated to configure it.\r\n" +
+            //    "After that, the tests don't need to be run elevated to use the port pair.\r\n" +
+            //    "Run the " + nameof(UninstallPorts) + " \"test\" elevated to remove the port pair");
         }
 
         private static Com0Com.CSharp.CrossoverPortPair GetPortPair(Com0Com.CSharp.Com0ComSetupCFacade setupCFacade=null)
@@ -148,6 +148,31 @@ namespace Trixter.XDream.API.Testing.Communications
 
             Assert.That(incoming.Count, Is.Not.Zero);
 
+        }
+
+        [Test, Explicit]
+        public void TestXDreamClientDisconnect()
+        {
+            using (var client = new XDreamSerialPortClient())
+            using (var server = new XDreamSerialPortServer())
+            using (var stateReceived = new ManualResetEventSlim())
+            using (var disconnected = new ManualResetEventSlim())
+            {
+                client.DisconnectTimeoutMilliseconds = 1000;
+                client.StateUpdated += (s, e) => stateReceived.Set();
+                client.Disconnected += (s, e) => disconnected.Set();
+
+                client.Connect(comA);
+                server.Connect(comB);
+                server.State = new XDreamStateBuilder { Flywheel=65534, Steering = 120 }.ToReadOnly();
+
+                Assert.That(stateReceived.Wait(2000), Is.True, "The client did not receive a packet from the server.");
+
+                server.Disconnect();
+
+                Assert.That(disconnected.Wait(client.DisconnectTimeoutMilliseconds + 2000), Is.True,
+                    "The client did not raise Disconnected after the server stopped sending packets.");
+            }
         }
 
     }

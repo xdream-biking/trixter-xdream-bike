@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net48</TargetFramework>
@@ -10,7 +10,7 @@
     <Authors>David Mason</Authors>
     <Description>Diagnostic utility for reading the status of a Trixter X-Dream exercise bike and setting its resistance.</Description>
     <Copyright>(C) David Mason 2021-2026</Copyright>
-    <Version>1.5.1</Version>
+    <Version>1.5.2</Version>
     <AssemblyVersion>$(Version)</AssemblyVersion>
     <FileVersion>$(Version)</FileVersion>
     <PackageLicenseFile>..\LICENSE.rtf</PackageLicenseFile>
@@ -20,7 +20,6 @@
     <Configurations>Debug;Release;Signed Release</Configurations>
   </PropertyGroup>
   <ItemGroup>
-
     <None Remove="Resources\Refresh.png" />
     <None Remove="Resources\update-available.png" />
     <None Remove="Resources\update-check-due.png" />
@@ -73,8 +72,8 @@
       <LastGenOutput>Settings.Designer.cs</LastGenOutput>
     </None>
   </ItemGroup>
-
   <Target Condition="$(Configuration)=='Signed Release'" Name="PostBuild" AfterTargets="PostBuildEvent">
     <Exec Command="call ..\Scripts\sign-tool.cmd &quot;$(TargetPath)&quot; &quot;Trixter X-Dream Diagnostic Utilities&quot; " />
   </Target>
+  <Import Project="..\Trixter.XDream.Shared\Trixter.XDream.Shared.projitems" Label="Shared" />
 </Project>
