@@ -43,7 +43,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Trixter.XDream.API\Trixter.XDream.API.csproj" />
-    <ProjectReference Include="..\Trixter.XDream.Shared\Trixter.XDream.Shared.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="System.Net.Http" />
@@ -76,4 +75,5 @@
   <Target Condition="$(Configuration)=='Signed Release'" Name="PostBuild" AfterTargets="PostBuildEvent">
     <Exec Command="call ..\Scripts\sign-tool.cmd &quot;$(TargetPath)&quot; &quot;Trixter X-Dream Diagnostic Utilities&quot; " />
   </Target>
+  <Import Project="..\Trixter.XDream.Shared\Trixter.XDream.Shared.projitems" Label="Shared" />
 </Project>
