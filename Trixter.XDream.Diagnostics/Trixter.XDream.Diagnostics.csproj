@@ -9,8 +9,8 @@
     <ApplicationIcon>White-X.ico</ApplicationIcon>
     <Authors>David Mason</Authors>
     <Description>Diagnostic utility for reading the status of a Trixter X-Dream exercise bike and setting its resistance.</Description>
-    <Copyright>(C) David Mason 2021-2026</Copyright>
-    <Version>1.5.1</Version>
+    <Copyright>(C) David Mason 2021-2027</Copyright>
+    <Version>1.6.0</Version>
     <AssemblyVersion>$(Version)</AssemblyVersion>
     <FileVersion>$(Version)</FileVersion>
     <PackageLicenseFile>..\LICENSE.rtf</PackageLicenseFile>
