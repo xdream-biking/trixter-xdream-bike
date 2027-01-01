@@ -5,64 +5,66 @@
         xmlns:update="clr-namespace:Trixter.XDream.Diagnostics.Update"
         Title="X-Dream Bike Diagnostic UI" Icon="/Trixter.XDream.Diagnostics;component/White-X.ico"
         Width="730"  ResizeMode="NoResize" SizeToContent="Height">
-  <Window.Resources>
-    <ResourceDictionary>
-      <ResourceDictionary.MergedDictionaries>
-        <ResourceDictionary Source="Themes/DiagnosticsTheme.xaml" />
-      </ResourceDictionary.MergedDictionaries>
-    </ResourceDictionary>
-  </Window.Resources>
-  <DockPanel Margin="12">
-    <ToolBar DockPanel.Dock="Top" Height="28">
-      <TextBlock Text="Port" Margin="0,0,8,0" />
-      <ComboBox Width="105" Margin="0,0,6,0" ItemsSource="{Binding Ports}"
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="Themes/DiagnosticsTheme.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Window.Resources>
+    <DockPanel Margin="12">
+        <ToolBarTray DockPanel.Dock="Top" Background="Transparent" VerticalAlignment="Top">
+            <ToolBar  Height="28">
+                <TextBlock Text="Port" Margin="0,0,8,0" />
+                <ComboBox Width="105" Margin="0,0,6,0" ItemsSource="{Binding Ports}"
                       SelectedItem="{Binding SelectedPort}" IsEnabled="{Binding CanSelectPort}" />
-      <Button Command="{Binding RefreshPortsCommand}" Margin="0,0,6,0" ToolTip="Refresh port list" AutomationProperties.Name="Refresh port list">
-        <Image Source="Resources/Refresh.png" Width="16" Height="16" />
-      </Button>
-      <Button x:Name="ConnectButton" Command="{Binding ConnectCommand}" Margin="0,0,12,0">
-        <TextBlock Text="{Binding ConnectText, FallbackValue=Connect, TargetNullValue=Connect}" />
-      </Button>
-      <Separator />
-            <Menu Background="Transparent" VerticalAlignment="Center">
-        <MenuItem Header="Updates">
-          <MenuItem Header="Visit Releases Web Page" Command="{Binding OpenReleasesCommand}" />
-          <MenuItem Header="Check for Updates" Command="{Binding CheckForUpdatesCommand}" />
-          <Separator />
-          <MenuItem Header="Manual" IsCheckable="True" IsChecked="{Binding ManualUpdateChecksEnabled, Mode=OneWay}" Command="{Binding SetManualUpdatesCommand}" />
-          <MenuItem Header="Automatic" IsCheckable="True" IsChecked="{Binding AutomaticUpdateChecksEnabled, Mode=OneWay}" Command="{Binding SetAutomaticUpdatesCommand}" />
-        </MenuItem>
-      </Menu>
-      <Image Width="16" Height="16" Margin="6,0,0,0">
-        <Image.Style>
-          <Style TargetType="Image">
-            <Setter Property="Visibility" Value="Collapsed" />
-            <Style.Triggers>
-              <DataTrigger Binding="{Binding UpdateState}" Value="{x:Static update:UpdateState.UpdateAvailable}">
-                <Setter Property="Visibility" Value="Visible" />
-                <Setter Property="Source" Value="Resources/update-available.png" />
-                <Setter Property="ToolTip" Value="Update available" />
-              </DataTrigger>
-              <DataTrigger Binding="{Binding UpdateState}" Value="{x:Static update:UpdateState.UpdateCheckDue}">
-                <Setter Property="Visibility" Value="Visible" />
-                <Setter Property="Source" Value="Resources/update-check-due.png" />
-                <Setter Property="ToolTip" Value="Update check due" />
-              </DataTrigger>
-            </Style.Triggers>
-          </Style>
-        </Image.Style>
-      </Image>
-    </ToolBar>
-    <TabControl x:Name="Tabs" SelectionChanged="Tabs_SelectionChanged">
-      <TabItem Header="Details">
-        <controls:DetailsView />
-      </TabItem>
-      <TabItem Header="Crank">
-        <controls:CrankView />
-      </TabItem>
-      <TabItem x:Name="DriverTab" Header="Driver">
-        <controls:DriverView />
-      </TabItem>
-    </TabControl>
-  </DockPanel>
+                <Button Command="{Binding RefreshPortsCommand}" Margin="0,0,6,0" ToolTip="Refresh port list" AutomationProperties.Name="Refresh port list">
+                    <Image Source="Resources/Refresh.png" Width="16" Height="16" />
+                </Button>
+                <Button x:Name="ConnectButton" Command="{Binding ConnectCommand}" Margin="0,0,12,0">
+                    <TextBlock Text="{Binding ConnectText, FallbackValue=Connect, TargetNullValue=Connect}" />
+                </Button>
+                <Separator />
+                <Menu Background="Transparent" VerticalAlignment="Center">
+                    <MenuItem Header="Updates">
+                        <MenuItem Header="Visit Releases Web Page" Command="{Binding OpenReleasesCommand}" />
+                        <MenuItem Header="Check for Updates" Command="{Binding CheckForUpdatesCommand}" />
+                        <Separator />
+                        <MenuItem Header="Manual" IsCheckable="True" IsChecked="{Binding ManualUpdateChecksEnabled, Mode=OneWay}" Command="{Binding SetManualUpdatesCommand}" />
+                        <MenuItem Header="Automatic" IsCheckable="True" IsChecked="{Binding AutomaticUpdateChecksEnabled, Mode=OneWay}" Command="{Binding SetAutomaticUpdatesCommand}" />
+                    </MenuItem>
+                </Menu>
+                <Image Width="16" Height="16" Margin="6,0,0,0">
+                    <Image.Style>
+                        <Style TargetType="Image">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding UpdateState}" Value="{x:Static update:UpdateState.UpdateAvailable}">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Setter Property="Source" Value="Resources/update-available.png" />
+                                    <Setter Property="ToolTip" Value="Update available" />
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding UpdateState}" Value="{x:Static update:UpdateState.UpdateCheckDue}">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                    <Setter Property="Source" Value="Resources/update-check-due.png" />
+                                    <Setter Property="ToolTip" Value="Update check due" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Image.Style>
+                </Image>
+            </ToolBar>
+        </ToolBarTray>
+        <TabControl x:Name="Tabs" SelectionChanged="Tabs_SelectionChanged">
+            <TabItem Header="Details">
+                <controls:DetailsView />
+            </TabItem>
+            <TabItem Header="Crank">
+                <controls:CrankView />
+            </TabItem>
+            <TabItem x:Name="DriverTab" Header="Driver">
+                <controls:DriverView />
+            </TabItem>
+        </TabControl>
+    </DockPanel>
 </Window>
