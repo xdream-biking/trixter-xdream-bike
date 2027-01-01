@@ -13,11 +13,14 @@
         </ResourceDictionary>
     </Window.Resources>
     <DockPanel Margin="8">
-        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
-            <TextBlock Text="Bike port" VerticalAlignment="Center" Margin="0,0,6,0" />
-            <ComboBox x:Name="bikePortCombo" Width="105" IsEditable="True" ItemsSource="{Binding BikePorts}" Text="{Binding BikePort, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding BikePortEnabled}" Margin="0,0,6,0" />
-            <Button x:Name="bikeConnectButton" Content="{Binding ConnectButtonText}" Command="{Binding ToggleBikeConnectionCommand}" Width="82" Margin="0,0,12,0" />
-        </StackPanel>
+        <ToolBarTray DockPanel.Dock="Top">
+            <ToolBar >
+                <TextBlock Text="Bike port" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <ComboBox x:Name="bikePortCombo" Width="105" IsEditable="True" ItemsSource="{Binding BikePorts}" Text="{Binding BikePort, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding BikePortEnabled}" Margin="0,0,6,0" />
+                <Button x:Name="bikeConnectButton" Content="{Binding ConnectButtonText}" Command="{Binding ToggleBikeConnectionCommand}" Width="82" Margin="0,0,12,0" />
+                                
+            </ToolBar>
+        </ToolBarTray>       
         <Grid>
             <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
