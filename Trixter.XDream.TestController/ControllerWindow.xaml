@@ -18,14 +18,18 @@
                 <TextBlock Text="Bike port" VerticalAlignment="Center" Margin="0,0,6,0" />
                 <ComboBox x:Name="bikePortCombo" Width="105" IsEditable="True" ItemsSource="{Binding BikePorts}" Text="{Binding BikePort, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding BikePortEnabled}" Margin="0,0,6,0" />
                 <Button x:Name="bikeConnectButton" Content="{Binding ConnectButtonText}" Command="{Binding ToggleBikeConnectionCommand}" Width="82" Margin="0,0,12,0" />
-                                
+                <Separator />
+                <TextBlock Text="Fan Port" VerticalAlignment="Center" Margin="0,0,6,0" />
+                <ComboBox x:Name="cbFanSerialPort" ItemsSource="{Binding FanPorts}" SelectedItem="{Binding FanPort, Mode=TwoWay}" IsEnabled="{Binding FanPortEnabled}" Width="90" Margin="0,0,6,0" />
+                <Button x:Name="bnFanConnectionToggle" Content="{Binding FanConnectButtonText}" Command="{Binding ToggleFanConnectionCommand}" IsEnabled="{Binding FanConnectEnabled}" MinWidth="86" />
+
             </ToolBar>
-        </ToolBarTray>       
+        </ToolBarTray>
         <Grid>
             <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="*" />
-                </Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="500" />
                 <ColumnDefinition Width="Auto" />
@@ -107,19 +111,19 @@
                             </StackPanel>
                             <Button x:Name="bnDown" Content="Down" Tag="{x:Static api:XDreamControllerButtons.DownArrow}" PreviewMouseDown="Button_Pressed" PreviewMouseUp="Button_Released" PreviewKeyDown="Button_KeyDown" PreviewKeyUp="Button_KeyUp" Width="58" Height="30" Grid.Row="2" VerticalAlignment="Center" HorizontalAlignment="Center" />
                         </Grid>
-                       
-                            <Grid Grid.Column="1" Grid.Row="0"  VerticalAlignment="Center">
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="32" />
-                                    <RowDefinition Height="32" />
-                                </Grid.RowDefinitions>
-                                <Button x:Name="bnBlue" Content="View" Tag="{x:Static api:XDreamControllerButtons.Blue}" PreviewMouseDown="Button_Pressed" PreviewMouseUp="Button_Released" PreviewKeyDown="Button_KeyDown" PreviewKeyUp="Button_KeyUp" Background="Blue" Foreground="White" Width="74" Padding="5,0" Height="32" Grid.Row="0" Grid.ColumnSpan="2" HorizontalAlignment="Center" />
-                                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <Button x:Name="bnRed" Content="Cancel" Tag="{x:Static api:XDreamControllerButtons.Red}" PreviewMouseDown="Button_Pressed" PreviewMouseUp="Button_Released" PreviewKeyDown="Button_KeyDown" PreviewKeyUp="Button_KeyUp" Background="Red" Foreground="White" Width="74" Padding="5,0" Height="32" Margin="0,0,17,0" />
-                                    <Button x:Name="bnGreen" Content="Select" Tag="{x:Static api:XDreamControllerButtons.Green}" PreviewMouseDown="Button_Pressed" PreviewMouseUp="Button_Released" PreviewKeyDown="Button_KeyDown" PreviewKeyUp="Button_KeyUp" Background="Green" Foreground="White" Width="74" Padding="5,0" Height="32" />
-                                </StackPanel>
-                            </Grid>
-                        
+
+                        <Grid Grid.Column="1" Grid.Row="0"  VerticalAlignment="Center">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="32" />
+                                <RowDefinition Height="32" />
+                            </Grid.RowDefinitions>
+                            <Button x:Name="bnBlue" Content="View" Tag="{x:Static api:XDreamControllerButtons.Blue}" PreviewMouseDown="Button_Pressed" PreviewMouseUp="Button_Released" PreviewKeyDown="Button_KeyDown" PreviewKeyUp="Button_KeyUp" Background="Blue" Foreground="White" Width="74" Padding="5,0" Height="32" Grid.Row="0" Grid.ColumnSpan="2" HorizontalAlignment="Center" />
+                            <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center">
+                                <Button x:Name="bnRed" Content="Cancel" Tag="{x:Static api:XDreamControllerButtons.Red}" PreviewMouseDown="Button_Pressed" PreviewMouseUp="Button_Released" PreviewKeyDown="Button_KeyDown" PreviewKeyUp="Button_KeyUp" Background="Red" Foreground="White" Width="74" Padding="5,0" Height="32" Margin="0,0,17,0" />
+                                <Button x:Name="bnGreen" Content="Select" Tag="{x:Static api:XDreamControllerButtons.Green}" PreviewMouseDown="Button_Pressed" PreviewMouseUp="Button_Released" PreviewKeyDown="Button_KeyDown" PreviewKeyUp="Button_KeyUp" Background="Green" Foreground="White" Width="74" Padding="5,0" Height="32" />
+                            </StackPanel>
+                        </Grid>
+
                     </Grid>
                     <Grid Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,6,0,0">
                         <Grid.ColumnDefinitions>
@@ -133,48 +137,44 @@
                 </Grid>
             </GroupBox>
 
-            <Grid Grid.Row="0" Grid.Column="1" Grid.ColumnSpan="2">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="*" />
-                </Grid.ColumnDefinitions>
-                <GroupBox Header="Flywheel" Grid.Column="1" Margin="4,0,0,8">
-                    <Grid Margin="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Slider x:Name="tbFlywheelSpeed" Value="{Binding FlywheelRPM, Mode=TwoWay}" Grid.RowSpan="6" Orientation="Vertical" Minimum="0" Maximum="1500" Height="340" TickFrequency="100" TickPlacement="Both" VerticalAlignment="Center" />
-                        <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Revolution time" Margin="0,0,0,3" />
-                            <controls:NumericUpDown x:Name="nudFlywheelRevTime" Value="{Binding FlywheelRevTime, Mode=TwoWay}" Minimum="0" Maximum="65534" Margin="0,0,0,14" />
-                            <TextBlock Text="RPM" Margin="0,0,0,3" />
-                            <controls:NumericUpDown x:Name="nudRPM" Value="{Binding FlywheelRPM, Mode=TwoWay}" Minimum="0" Maximum="1500" Margin="0,0,0,14" />
-                            <CheckBox x:Name="cbConnectCrank" Content="Connect crank" IsChecked="{Binding ConnectCrank, Mode=TwoWay}" />
-                        </StackPanel>
-                    </Grid>
-                </GroupBox>
 
-                <GroupBox Header="Crank" Grid.Column="0" Margin="0,0,4,8">
-                    <Grid Margin="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Slider x:Name="tbCrankSpeed" Value="{Binding CrankRPM, Mode=TwoWay}" Orientation="Vertical" Minimum="0" Maximum="300" Height="340" TickFrequency="5" TickPlacement="Both" VerticalAlignment="Center" />
-                        <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
-                            <TextBlock Text="Revolution time" Margin="0,0,0,3" />
-                            <controls:NumericUpDown x:Name="nudCrankRevTime" Value="{Binding CrankRevTime, Mode=TwoWay}" Minimum="0" Maximum="65534" Margin="0,0,0,14" />
-                            <TextBlock Text="RPM" Margin="0,0,0,3" />
-                            <controls:NumericUpDown x:Name="nudCrankRPM" Value="{Binding CrankRPM, Mode=TwoWay}" Minimum="0" Maximum="300" Margin="0,0,0,14" />
-                            <TextBlock Text="Crank position" Margin="0,0,0,3" />
-                            <controls:NumericUpDown x:Name="nudCrankPosition" Value="{Binding CrankPosition, Mode=OneWay}" Minimum="1" Maximum="60" />
-                        </StackPanel>
-                    </Grid>
-                </GroupBox>
-            </Grid>
+            <GroupBox Header="Flywheel" Grid.Column="2" Grid.Row="0" Margin="4,0,0,8">
+                <Grid Margin="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Slider x:Name="tbFlywheelSpeed" Value="{Binding FlywheelRPM, Mode=TwoWay}" Grid.RowSpan="6" Orientation="Vertical" Minimum="0" Maximum="1500" Height="340" TickFrequency="100" TickPlacement="Both" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Revolution time" Margin="0,0,0,3" />
+                        <controls:NumericUpDown x:Name="nudFlywheelRevTime" Value="{Binding FlywheelRevTime, Mode=TwoWay}" Minimum="0" Maximum="65534" Margin="0,0,0,14" />
+                        <TextBlock Text="RPM" Margin="0,0,0,3" />
+                        <controls:NumericUpDown x:Name="nudRPM" Value="{Binding FlywheelRPM, Mode=TwoWay}" Minimum="0" Maximum="1500" Margin="0,0,0,14" />
+                        <CheckBox x:Name="cbConnectCrank" Content="Connect crank" IsChecked="{Binding ConnectCrank, Mode=TwoWay}" />
+                    </StackPanel>
+                </Grid>
+            </GroupBox>
 
-            <GroupBox Header="Resistance" Grid.Row="1" Grid.Column="0" Margin="0,0,8,0">
+            <GroupBox Header="Crank" Grid.Column="1" Grid.Row="0" Margin="0,0,4,8">
+                <Grid Margin="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Slider x:Name="tbCrankSpeed" Value="{Binding CrankRPM, Mode=TwoWay}" Orientation="Vertical" Minimum="0" Maximum="300" Height="340" TickFrequency="5" TickPlacement="Both" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="Revolution time" Margin="0,0,0,3" />
+                        <controls:NumericUpDown x:Name="nudCrankRevTime" Value="{Binding CrankRevTime, Mode=TwoWay}" Minimum="0" Maximum="65534" Margin="0,0,0,14" />
+                        <TextBlock Text="RPM" Margin="0,0,0,3" />
+                        <controls:NumericUpDown x:Name="nudCrankRPM" Value="{Binding CrankRPM, Mode=TwoWay}" Minimum="0" Maximum="300" Margin="0,0,0,14" />
+                        <TextBlock Text="Crank position" Margin="0,0,0,3" />
+                        <controls:NumericUpDown x:Name="nudCrankPosition" Value="{Binding CrankPosition, Mode=OneWay}" Minimum="1" Maximum="60" />
+                    </StackPanel>
+                </Grid>
+            </GroupBox>
+
+
+            <GroupBox Header="Resistance" Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" Margin="0,0,8,0">
                 <StackPanel Margin="10">
                     <ProgressBar x:Name="resistanceBar" Value="{Binding Resistance, Mode=OneWay}" Minimum="0" Maximum="250" Height="24" />
                     <Grid Margin="0,2,0,0">
@@ -198,13 +198,8 @@
                 </StackPanel>
             </GroupBox>
 
-            <GroupBox Header="Fan" Grid.Row="1" Grid.Column="1" Margin="0,0,8,0">
+            <GroupBox Header="Fan" Grid.Row="1" Grid.Column="2" Margin="0,0,8,0">
                 <StackPanel Margin="8">
-                    <StackPanel Orientation="Horizontal" Margin="8">
-                        <TextBlock Text="Port" VerticalAlignment="Center" Margin="0,0,6,0" />
-                        <ComboBox x:Name="cbFanSerialPort" ItemsSource="{Binding FanPorts}" SelectedItem="{Binding FanPort, Mode=TwoWay}" IsEnabled="{Binding FanPortEnabled}" Width="90" Margin="0,0,6,0" />
-                        <Button x:Name="bnFanConnectionToggle" Content="{Binding FanConnectButtonText}" Command="{Binding ToggleFanConnectionCommand}" IsEnabled="{Binding FanConnectEnabled}" MinWidth="86" />
-                    </StackPanel>
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="8">
                         <TextBlock Text="Voltage" VerticalAlignment="Center" HorizontalAlignment="Right" />
                         <Border BorderBrush="Gray" BorderThickness="1" Padding="8,2" Margin="6,0,0,0" Width="62" HorizontalAlignment="Right">
@@ -216,26 +211,6 @@
                         <Border BorderBrush="Gray" BorderThickness="1" Padding="8,2" Margin="6,0,0,0" Width="62" HorizontalAlignment="Right">
                             <TextBlock x:Name="lbFanRequestsPerSecondValue" Text="{Binding FanRequestsPerSecond}" HorizontalAlignment="Center" />
                         </Border>
-                    </StackPanel>
-                </StackPanel>
-            </GroupBox>
-
-            <GroupBox Header="Unknowns" Grid.Row="1" Grid.Column="2">
-                <StackPanel Margin="8">
-                    <CheckBox x:Name="cbUnknownsEnabled" Content="Enable" IsChecked="{Binding UnknownsEnabled, Mode=TwoWay}" Margin="0,0,0,6" />
-                    <StackPanel IsEnabled="{Binding UnknownsEnabled}">
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                            <TextBlock Text="02" Width="28" VerticalAlignment="Center" />
-                            <controls:NumericUpDown x:Name="nudU02" Minimum="0" Maximum="255" Value="{Binding Unknown02, Mode=TwoWay}" Increment="1" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
-                            <TextBlock Text="06" Width="28" VerticalAlignment="Center" />
-                            <controls:NumericUpDown x:Name="nudU06" Minimum="0" Maximum="255" Value="{Binding Unknown06, Mode=TwoWay}" Width="20" Increment="1" />
-                        </StackPanel>
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Text="07" Width="28" VerticalAlignment="Center" />
-                            <controls:NumericUpDown x:Name="nudU07" Minimum="0" Maximum="255" Value="{Binding Unknown07, Mode=TwoWay}" Width="20" Increment="1" />
-                        </StackPanel>
                     </StackPanel>
                 </StackPanel>
             </GroupBox>
