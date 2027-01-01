@@ -120,8 +120,6 @@ namespace Trixter.XDream.Diagnostics
 
         private void Update(DataAccess sender, XDreamState message)
         {
-            bool disconnected = false;
-
             try
             {
                 Monitor.Enter(this.sync);
